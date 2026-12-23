@@ -89,6 +89,37 @@ with col3:
     ax.set_xlabel("Account Type")
     ax.set_ylabel("Avg Balance (PKR)")
     st.pyplot(fig)
+    st.sidebar.header("🧹 Data Cleaning Options")
+
+# 1. Duplicate IDs hatane ka option
+remove_dups = st.sidebar.checkbox("Duplicate IDs remove karein")
+
+# 2. Missing values handle karne ka option
+handle_missing = st.sidebar.checkbox("Missing values clean karein")
+
+if remove_dups:
+    before = len(df)
+    # Agar column ka naam Customer_ID hai to wo rakhein, warna apna column naam likhein
+    df = df.drop_duplicates()
+    st.sidebar.success(f"{before - len(df)} duplicate rows hata di gayin!")
+
+if handle_missing:
+    # Numeric columns ko median se aur text columns ko 'Unknown' se fill karega
+    for col in df.columns:
+        if df[col].dtype in ['int64', 'float64']:
+            df[col] = df[col].fillna(df[col].median())
+        else:
+            df[col] = df[col].fillna("Unknown")
+    st.sidebar.success("Missing values clean ho gayin!")
+
+# Cleaned CSV download karne ka button
+csv_clean = df.to_csv(index=False).encode('utf-8')
+st.sidebar.download_button(
+    label="⬇️ Clean CSV Download karein",
+    data=csv_clean,
+    file_name="cleaned_bank_customers.csv",
+    mime="text/csv"
+)
 
 with col4:
     st.markdown("**Loan Type Distribution**")
