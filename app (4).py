@@ -187,3 +187,6 @@ clean_num_cols = df[['age_clean', 'monthly_income_clean', 'account_balance_clean
 clean_num_cols.columns = ['Age', 'Income', 'Balance', 'Credit Score', 'Loan Amount', 'Transactions']
 sns.heatmap(clean_num_cols.corr(), annot=True, cmap='Blues', fmt='.2f', linewidths=0.5, vmin=-1, vmax=1, ax=ax)
 st.pyplot(fig)
+File "/mount/src/bank_project_100/app (4).py", line 46
+  df['city_clean'] = df['city'].astype(str).str.strip().str.title()
+IndentationError: unexpected indent
