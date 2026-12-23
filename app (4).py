@@ -43,14 +43,14 @@ st.sidebar.download_button(
 )
 
     # Text columns clean karein
-    df['city_clean'] = df['city'].astype(str).str.strip().str.title()
-    df.loc[df['city'].isna(), 'city_clean'] = np.nan
+df['city_clean'] = df['city'].astype(str).str.strip().str.title()
+df.loc[df['city'].isna(), 'city_clean'] = np.nan
 
-    df['account_type_clean'] = df['account_type'].astype(str).str.strip().str.title()
-    df['status_clean'] = df['status'].astype(str).str.strip().str.title()
+df['account_type_clean'] = df['account_type'].astype(str).str.strip().str.title()
+df['status_clean'] = df['status'].astype(str).str.strip().str.title()
 
-    df['loan_type_clean'] = df['loan_type'].astype(str).str.strip().str.title()
-    df.loc[df['loan_type'].isna(), 'loan_type_clean'] = np.nan
+df['loan_type_clean'] = df['loan_type'].astype(str).str.strip().str.title()
+df.loc[df['loan_type'].isna(), 'loan_type_clean'] = np.nan
 
     # Numeric columns clean karein (Rs., PKR, commas hata kar)
     num_cols = ['age', 'monthly_income', 'account_balance', 'credit_score', 'loan_amount', 'num_transactions']
