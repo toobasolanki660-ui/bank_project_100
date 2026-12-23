@@ -13,6 +13,88 @@ st.title("🏦 Bank Customers Data Analysis Dashboard")
 @st.cache_data
 def load_and_clean_data(file_path):
     df = pd.read_csv(file_path)
+    # ==========================================================
+    # 🧹 INDUSTRY-LEVEL DATA CLEANING & BEFORE/AFTER REPORT
+    # ==========================================================
+    st.sidebar.header("🧹 Data Cleaning Controls")
+
+    clean_dups = st.sidebar.checkbox("1. Duplicate Rows Remove karein", value=True)
+    clean_missing = st.sidebar.checkbox("2. Missing Values Fill karein", value=True)
+    clean_spaces = st.sidebar.checkbox("3. Extra Spaces & Text Format Fix karein", value=True)
+
+    # Original (Gande) data ka record save karna
+    orig_rows = len(df)
+    orig_dups = df.duplicated().sum()
+    orig_missing_total = df.isnull().sum().sum()
+    orig_missing_cols = df.isnull().sum()
+    orig_missing_cols = orig_missing_cols[orig_missing_cols > 0]  # Sirf kharab columns
+
+    cleaning_log = []  # Ismein saari saaf ki hui cheezein save hongi
+
+    # Step 1: Duplicates Remove karna
+    if clean_dups and orig_dups > 0:
+        df = df.drop_duplicates()
+        cleaning_log.append(f"✅ **{orig_dups} Duplicate Rows** hata di gayin (Rows: {orig_rows:,} → {len(df):,}).")
+
+    # Step 2: Text Columns mein Extra Spaces aur Capitalization theek karna
+    spaces_fixed = 0
+    if clean_spaces:
+        text_cols = df.select_dtypes(include=['object']).columns
+        for col in text_cols:
+            before_vals = df[col].astype(str)
+            df[col] = df[col].astype(str).str.strip().str.title()
+            # 'Nan' ko wapis actual NaN banana taake missing values sahi count hon
+            df[col] = df[col].replace({'Nan': None, 'None': None, '': None})
+            diff = (before_vals != df[col].astype(str)).sum()
+            if diff > 0:
+                spaces_fixed += diff
+        if spaces_fixed > 0:
+            cleaning_log.append(f"✅ **{spaces_fixed} Text Cells** mein extra spaces aur formatting (Title Case) theek ki gayi.")
+
+    # Step 3: Missing Values Clean karna
+    missing_fixed = 0
+    if clean_missing and orig_missing_total > 0:
+        for col in df.columns:
+            null_count = df[col].isnull().sum()
+            if null_count > 0:
+                if pd.api.types.is_numeric_dtype(df[col]):
+                    fill_val = df[col].median()
+                    df[col] = df[col].fillna(fill_val)
+                    cleaning_log.append(f"✅ **{col}** ki **{null_count} missing values** ko median (`{fill_val:,.0f}`) se fill kiya gaya.")
+                elif pd.api.types.is_datetime64_any_dtype(df[col]):
+                    df[col] = df[col].ffill().bfill()
+                    cleaning_log.append(f"✅ **{col}** (Date) ki **{null_count} missing values** ko fill kiya gaya.")
+                else:
+                    df[col] = df[col].fillna("Unknown")
+                    cleaning_log.append(f"✅ **{col}** ki **{null_count} missing values** ko `'Unknown'` se fill kiya gaya.")
+                missing_fixed += null_count
+
+    # --- Dashboard par "Data Cleaning Summary Report" Dikhana ---
+    st.markdown("## 🧼 Data Cleaning Summary Report")
+
+    col_c1, col_c2, col_c3, col_c4 = st.columns(4)
+    col_c1.metric("Original Rows", f"{orig_rows:,}")
+    col_c2.metric("Rows After Cleaning", f"{len(df):,}", delta=f"-{orig_rows - len(df)} duplicates")
+    col_c3.metric("Missing Values Fixed", f"{missing_fixed:,}", delta=f"Remaining: {df.isnull().sum().sum()}")
+    col_c4.metric("Text Cells Formatted", f"{spaces_fixed:,}")
+
+    # Detail Box: Kya kya cheez thi jo saaf hui
+    with st.expander("📋 Dekhein: Is data mein kya kya kharabi thi aur kya saaf hua? (Click to open)", expanded=True):
+        if len(cleaning_log) > 0:
+            for item in cleaning_log:
+                st.write(item)
+        else:
+            st.success("🎉 Data bilkul saaf hai! Koi issue nahi mila ya cleaning options unchecked hain.")
+
+    # Clean CSV Download Button
+    csv_clean = df.to_csv(index=False).encode('utf-8')
+    st.sidebar.download_button(
+        label="⬇️ Cleaned CSV Download karein",
+        data=csv_clean,
+        file_name="cleaned_bank_customers.csv",
+        mime="text/csv"
+    )
+    st.markdown("---")
 
     # Text columns clean karein
     df['city_clean'] = df['city'].astype(str).str.strip().str.title()
