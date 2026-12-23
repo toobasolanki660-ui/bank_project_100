@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import plotly.express as px
 
 # Page Setup
 st.set_page_config(page_title="Bank Customers Analysis", layout="wide")
@@ -48,6 +49,14 @@ else:
     except FileNotFoundError:
         st.warning("Left sidebar se 'messy_bank_customers (1).csv' upload karein.")
         st.stop()
+        st.sidebar.header("🔍 Filters")
+if 'City' in df.columns:
+    cities = st.sidebar.multiselect("City select karein", options=df['City'].dropna().unique(), default=df['City'].dropna().unique())
+    df = df[df['City'].isin(cities)]
+
+if 'Account_Type' in df.columns:
+    acc_types = st.sidebar.multiselect("Account Type", options=df['Account_Type'].dropna().unique(), default=df['Account_Type'].dropna().unique())
+    df = df[df['Account_Type'].isin(acc_types)]
 
 # 2. Key Insights (Metrics)
 st.subheader("📌 Key Insights")
