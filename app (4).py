@@ -12,6 +12,35 @@ st.title("🏦 Bank Customers Data Analysis Dashboard")
 @st.cache_data
 def load_and_clean_data(file_path):
     df = pd.read_csv(file_path)
+    st.sidebar.header("🧹 Data Cleaning Options")
+
+# 1. Option to remove duplicate IDs
+remove_dups = st.sidebar.checkbox("Remove duplicate IDs")
+
+# 2. Option to handle missing values
+handle_missing = st.sidebar.checkbox("Clean missing values")
+
+if remove_dups:
+    before = len(df)
+    df = df.drop_duplicates()
+    st.sidebar.success(f"Removed {before - len(df)} duplicate rows!")
+
+if handle_missing:
+    for col in df.columns:
+        if df[col].dtype in ['int64', 'float64']:
+            df[col] = df[col].fillna(df[col].median())
+        else:
+            df[col] = df[col].fillna("Unknown")
+    st.sidebar.success("Missing values cleaned!")
+
+# Button to download the cleaned CSV
+csv_clean = df.to_csv(index=False).encode('utf-8')
+st.sidebar.download_button(
+    label="⬇️ Download Clean CSV",
+    data=csv_clean,
+    file_name="cleaned_bank_customers.csv",
+    mime="text/csv"
+)
 
     # Text columns clean karein
     df['city_clean'] = df['city'].astype(str).str.strip().str.title()
